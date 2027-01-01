@@ -1,0 +1,24 @@
+name: unzip-deploy
+on:
+  workflow_dispatch:
+  push:
+    paths: ['github-helwany.zip','github-helwany-map-gallery.zip','.github/workflows/unzip.yml']
+permissions:
+  contents: write
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip sites
+        run: |
+          if [ -f github-helwany.zip ]; then unzip -o github-helwany.zip -d .; rm github-helwany.zip; fi
+          if [ -f github-helwany-map-gallery.zip ]; then mkdir -p map-gallery; unzip -o github-helwany-map-gallery.zip -d map-gallery; rm github-helwany-map-gallery.zip; fi
+          ls -la; ls -la map-gallery || true
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || git commit -m "Deploy updated courses and map gallery"
+          git push
